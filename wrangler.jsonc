@@ -1,0 +1,14 @@
+{
+  // 纯静态站：不写 Worker 脚本，只把构建产物当静态资源发布（Workers Static Assets）。
+  // Cloudflare 官方建议新项目用 Workers 而不是 Pages。部署说明见本目录 README.md。
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "hardesk-site",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

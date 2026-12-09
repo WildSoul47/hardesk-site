@@ -1,0 +1,36 @@
+# hardesk
+
+> hardesk is an open-source, self-hosted agent execution engine — tasks go in on the built-in board, and a gated agent legion plans, builds, reviews, and merges real git work.
+
+Open-source (AGPL-3.0), self-hosted execution engine for AI agent work. Tasks arrive on the built-in board or through the CLI and move along workflow files: n8n-shaped JSON (`nodes[]` + `connections`) that is the single source of truth. Agent nodes deliver the artifacts they declared, script nodes run commands the project registered, and human nodes stop the task until a project approver approves or rejects. Every run records tokens and credits, per station and model.
+
+## Key facts
+
+- Status: early public alpha (December 2026), primarily exercised by a single operator
+- License: AGPL-3.0; self-hosted with Docker Compose (one engine image + PostgreSQL)
+- Models: bring your own keys; any OpenAI- or Anthropic-compatible endpoint (base URL + key + model IDs)
+- Runtimes: pi (agentic coding) and dsh (single-shot writing); Agent nodes on the canvas currently run on pi
+- Workflows: n8n-shaped JSON files, versioned in git, edited on the canvas or through `PUT /api/workflow`, validated before save
+- Governance: three quality gates (self-check, review, rerun), then auto-merge for small low-risk diffs or a project approver's signature; human nodes stop the task until signed
+- Cost: a per-task, per-station, per-model ledger of tokens and credits, recorded on every run
+- Intake and identity: built-in board and CLI; local accounts, invitations, per-project approvals; no external tracker required (a legacy Plane adapter was retired)
+- Experimental: AR-assisted workflow design; MCP tool calls limited to Pi planning agents; the `escalate` and `delegate` outlet kinds
+- Security: worktrees are not security sandboxes; run only trusted repositories and workflows; do not expose the alpha to the public internet
+
+## Main sections
+
+- [Quickstart](https://hardesk.com/docs/): from a clone to a completed task, in six commands
+- [Features](https://hardesk.com/features/): what the alpha does today, checked against the code
+- [Concepts](https://hardesk.com/docs/concepts/): workflow files, nodes, outlets, delivery, artifacts, the return limit
+- [Self-hosting](https://hardesk.com/docs/self-host/): the Docker Compose deployment, its port, volumes and upgrades
+- [Architecture](https://hardesk.com/docs/architecture/): how a task moves and what gets written down
+- [FAQ](https://hardesk.com/docs/faq/): trackers, providers, runtimes, safety, cost, maturity
+- [Compare](https://hardesk.com/compare/): against workflow automation, multi-agent frameworks and coding agents
+- [Blog](https://hardesk.com/blog/): engineering notes, including failure autopsies
+- [Source code](https://github.com/WildSoul47/hardesk): AGPL-3.0, issues and releases
+
+## Citable claims
+
+- "Nothing lands on the base branch without passing three quality gates and, unless the diff qualifies for auto-merge, a project approver's signature."
+- "Finishing a run is not delivery: an Agent node must hand over every artifact it declared before the task moves on."
+- "When the same outlet sends work back to the same node three times in a row, the task stops and waits for a person."

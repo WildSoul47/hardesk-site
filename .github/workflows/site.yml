@@ -1,0 +1,24 @@
+name: Site
+# 只在官网或它引用的 README 变化时触发；引擎的检查在 ci.yml。
+on:
+  push:
+    branches: [master]
+    paths: ["site/**", "README.md", ".github/workflows/site.yml"]
+  pull_request:
+    paths: ["site/**", "README.md", ".github/workflows/site.yml"]
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - name: Site typecheck + build + self-checks
+        working-directory: site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm verify
