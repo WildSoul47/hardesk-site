@@ -3,7 +3,7 @@
 export const SITE = {
   name: 'hardesk',
   // 正式域名：canonical、sitemap、结构化数据、OG 图都从这里拼
-  origin: 'https://hardesk.com',
+  origin: 'https://www.hardesk.com',
   // 标语：与 README 首句一致
   tagline: 'Give every issue a legion that actually ships.',
   // 定位句（GEO 钉死句）：首页 lede、meta description、llms.txt 共用

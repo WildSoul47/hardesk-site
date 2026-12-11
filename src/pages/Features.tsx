@@ -1,152 +1,94 @@
-import Page, { SectionHead, SpecRow, Card } from '../components/Page';
+import Page, { SectionHead } from '../components/Page';
+import ProductShot from '../components/ProductShot';
 import StationBoard from '../components/StationBoard';
 import { GITHUB } from '../consts';
+import type { Locale } from '../components/Nav';
 
-export default function Features() {
+const COPY = {
+  en: {
+    eyebrow: 'Features', title: 'An execution engine for work that has to ship.',
+    lede: 'A real workbench for assigning a team of agents to real repositories—with visible workflow, checkpoints and human sign-off.',
+    canvas: 'Flow Canvas', boardLabel: 'Board',
+    flow: 'Shape the work before it runs.',
+    flowBody: 'The Flow Canvas edits the same workflow files that live in your repository. Connect agent, script and human nodes; review the paths and gates before tasks enter the line.',
+    board: 'See every task move.',
+    boardBody: 'The Board shows active work, reviews and human waits together. Each task runs in its own worktree; delivery and gate state stay visible as work progresses.',
+    gates: 'Quality gates are part of the workflow.',
+    gatesBody: 'Self-check, review, design review and rerun steps make evidence visible before the merge gate. Human approval is explicit—not implied by a green status.',
+    line: 'The dev workflow', lineTitle: 'The pipeline this repository ships with',
+    lineSub: 'Every step below is defined in the workflow file. Gates pause the task for a check or a person.',
+    alphaLabel: 'Public alpha', alpha: 'Still experimental',
+    alphaBody: 'AR-assisted workflow design, MCP calls for Pi planning agents, and the currently supported outlet kinds are documented in the repository. This is an early public alpha; inspect the code and workflow files before relying on it.',
+    source: 'Review the source',
+  },
+  'zh-CN': {
+    eyebrow: '产品功能', title: '为必须交付的工作而设计的执行引擎。',
+    lede: '一套真实工作台，把 AI Agent 团队派到真实代码仓库中；工作流、检查点和人工签字都清晰可见。',
+    canvas: '流程画布', boardLabel: '任务看板',
+    flow: '先设计流程，再开始执行。',
+    flowBody: 'Flow Canvas 编辑的就是仓库中的工作流文件。连接 Agent、脚本和人工节点；任务进入管线前，可以先检查路径和质量闸。',
+    board: '看见每项任务如何推进。',
+    boardBody: 'Board 将施工、评审和等待人工决策的任务放在一起。每个任务在独立 worktree 中运行；交付和闸门状态随进度呈现。',
+    gates: '质量闸是工作流的一部分。',
+    gatesBody: '自检、评审、设计评审和复验会在合并闸前显式呈现依据。人工审批必须由人明确签字，而不是用绿色状态暗示。',
+    line: '开发工作流', lineTitle: '仓库中随产品交付的管线',
+    lineSub: '下面的每一步都定义在工作流文件里。遇到检查或人工决策时，闸门会暂停任务。',
+    alphaLabel: '公开 Alpha', alpha: '仍处于实验阶段',
+    alphaBody: 'AR 辅助设计工作流、面向 Pi 规划 Agent 的 MCP 调用，以及当前支持的出口类型，均以仓库说明为准。这是早期公开 Alpha；依赖前请先检查代码和工作流文件。',
+    source: '查看源代码',
+  },
+} as const;
+
+export default function Features({ locale = 'en' }: { locale?: Locale }) {
+  const c = COPY[locale];
   return (
-    <Page current="/features/">
-      <section data-od-id="features-hero" className="py-14">
-        <div className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-dim">Specification sheet</div>
-        <h1 className="mb-4 max-w-[820px] font-mono text-[32px] font-extrabold leading-[1.12] tracking-tight text-ink sm:text-[42px]">
-          An execution engine,<br />not another <span className="text-accent">chatbot</span>
-        </h1>
-        <p className="max-w-[600px] text-[17px] leading-relaxed text-dim">
-          What the public alpha does today. Every line below is checked against the code in{' '}
-          <a href={GITHUB.repo}>the repository</a>, not against a roadmap.
-        </p>
+    <Page landing current={locale === 'zh-CN' ? '/zh-cn/features/' : '/features/'} locale={locale}>
+      <section data-od-id="features-hero" className="landing-hero landing-container">
+        <div className="landing-kicker">{c.eyebrow}</div>
+        <h1>{c.title}</h1>
+        <p className="landing-description">{c.lede}</p>
       </section>
 
-      <section data-od-id="features-engine" className="border-t border-line py-12">
-        <SectionHead eyebrow="Execution" title="The pipeline engine" />
-        <div className="border-t border-line">
-          <SpecRow plate="Workflows are files">
-            Pipelines live as n8n-shaped JSON in the repository's <code>workflows/</code> directory — nodes plus a
-            connections map, versioned in git. The file is the single source of truth: edit it on the canvas or through{' '}
-            <code>PUT /api/workflow</code>, and the engine executes it as written.
-          </SpecRow>
-          <SpecRow plate="Validated before it runs">
-            One validator guards every save and reports all problems at once, each with its path in plain words. The
-            canvas marks them on the nodes, so a broken file can be opened and repaired instead of disappearing.
-          </SpecRow>
-          <SpecRow plate="Outlets are typed">
-            A wire means what its outlet declares: pass the result on, send it back with a reason, or wait for a
-            person's approval. The type lives on the source node, so the graph says what happens without a legend.
-          </SpecRow>
-          <SpecRow plate="Loops, with a limit">
-            Rejection loops back to the node that did the work, carrying the failed log or the person's note. After the
-            same outlet returns to the same node three times in a row, the task stops and waits for a person.
-          </SpecRow>
-          <SpecRow plate="Worktree isolation">
-            Every task builds in its own git worktree and branch. Agents build, test and commit without touching the
-            main tree — or each other.
-          </SpecRow>
-          <SpecRow plate="Revert as a verb">
-            Merged something wrong? One command applies <code>git revert</code> to the merge commit. A rollback-rate
-            fuse watches how often that happens.
-          </SpecRow>
+      <section data-od-id="features-flow" className="landing-night landing-feature-stage">
+        <div className="landing-container">
+          <div className="landing-feature-grid">
+            <div>
+              <div className="landing-kicker">{c.canvas}</div>
+              <h2 className="landing-title">{c.flow}</h2>
+            </div>
+            <p className="landing-description">{c.flowBody}</p>
+          </div>
+          <ProductShot shot="canvas" locale={locale} />
         </div>
       </section>
 
-      <section data-od-id="features-nodes" className="border-t border-line py-12">
-        <SectionHead eyebrow="Nodes" title="Three kinds, one contract" sub="A hand-built pipeline needs only these, plus an intake and a done." />
-        <div className="border-t border-line">
-          <SpecRow plate="Agent node">
-            One node is one agent. Its model, prompt, skills, MCP tools, the task for this step, the artifacts it
-            receives and delivers, and its outlets all sit on the node. To reuse an agent, copy the node.
-          </SpecRow>
-          <SpecRow plate="Script node">
-            Runs a command your project registered in <code>hardesk.json</code>, delivers the log, and has two outlets:
-            pass and fail.
-          </SpecRow>
-          <SpecRow plate="Human node">
-            Really stops. A project approver approves, and the task continues; or rejects with a required note, which
-            travels back to the node that did the work.
-          </SpecRow>
-          <SpecRow plate="Artifacts">
-            Nodes hand over documents, repository file references and command output — by name, and only what another
-            node declared. Finishing a run is not delivery: an agent must produce everything it promised before the
-            task moves on.
-          </SpecRow>
+      <section data-od-id="features-board" className="landing-section landing-container">
+        <div className="landing-board-grid">
+          <div>
+            <div className="landing-kicker">{c.boardLabel}</div>
+            <h2 className="landing-title">{c.board}</h2>
+            <p className="landing-description">{c.boardBody}</p>
+          </div>
+          <ProductShot shot="board" locale={locale} />
         </div>
-        <p className="mt-6">
-          <a href="/docs/concepts/" className="font-mono text-[13px] font-semibold uppercase tracking-[0.06em]">
-            How the pieces fit →
-          </a>
-        </p>
-      </section>
-
-      <section data-od-id="features-agents" className="border-t border-line py-12">
-        <SectionHead eyebrow="Agents" title="Runtimes, skills, tools" />
-        <div className="border-t border-line">
-          <SpecRow plate="Per-agent runtime and model">
-            Each agent card picks its runtime — pi, the Pi coding agent, for agentic coding; dsh, DeepSeek's CLI, for
-            single-shot writing — and its model. Agent nodes on the canvas currently run on pi.
-          </SpecRow>
-          <SpecRow plate="Skills as documents">
-            A skill is a folder with a <code>SKILL.md</code>: front matter that says when to use it, and a body that
-            says how. The format is compatible with Anthropic's Claude Skills, so skills from that ecosystem can be
-            copied in as they are.
-          </SpecRow>
-          <SpecRow plate="MCP with explicit grants">
-            Register MCP connections once for the instance; each agent selects the subset it may use. Registration is
-            not authorization: tools are discovered, then approved, and an agent can never widen the instance's list.
-          </SpecRow>
+        <div className="landing-details" data-od-id="features-gates">
+          <h2>{c.gates}</h2>
+          <p className="text-[17px] leading-relaxed">{c.gatesBody}</p>
         </div>
-      </section>
-
-      <section data-od-id="features-governance" className="border-t border-line py-12">
-        <SectionHead eyebrow="Governance" title="Gates, metering, reversibility" />
-        <div className="mb-10">
-          <StationBoard />
+        <div className="landing-line" data-od-id="features-line">
+          <SectionHead eyebrow={c.line} title={c.lineTitle} sub={c.lineSub} />
+          <StationBoard locale={locale} />
         </div>
-        <div className="border-t border-line">
-          <SpecRow plate="Three machine gates, one policy">
-            Self-check runs your checks in the task's worktree. Code review is an independent reviewer scoring against
-            the acceptance criteria. Rerun runs the checks again. Then policy decides: all three green and a small diff
-            away from sensitive paths merges automatically; anything else waits for a project approver.
-          </SpecRow>
-          <SpecRow plate="Cost metering">
-            Every agent run lands in an operations ledger: tokens in and out, duration, outcome and review score — per
-            task, station and model. The Cost Insights page aggregates it by station and model.
-          </SpecRow>
-          <SpecRow plate="Audit trail">
-            Each task keeps an event log: gate results, agent runs, MCP calls, merge commits. When something hangs,
-            there is a record to read.
-          </SpecRow>
-          <SpecRow plate="Local accounts">
-            Invite members and grant sign-off per project. Approvers never see system settings or provider keys, and
-            accounts live in your own PostgreSQL.
-          </SpecRow>
+        <div className="landing-alpha" data-od-id="features-alpha">
+          <div className="max-w-[760px]">
+            <div className="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-dim">{c.alphaLabel}</div>
+            <h2 className="mb-3 text-[26px] font-semibold tracking-[-0.03em]">{c.alpha}</h2>
+            <p className="mb-5 text-[16px] leading-relaxed text-dim">{c.alphaBody}</p>
+            <a className="inline-flex min-h-8 items-center font-semibold text-ink underline underline-offset-4" href={GITHUB.repo}>
+              {c.source} →
+            </a>
+          </div>
         </div>
-      </section>
-
-      <section data-od-id="features-edges" className="border-t border-line py-12">
-        <SectionHead eyebrow="Honest edges" title="What is experimental, and what to watch" />
-        <div className="grid gap-4.5 lg:grid-cols-2">
-          <Card title="Experimental in this alpha">
-            <ul>
-              <li>AR-assisted workflow design: agents that help draft a pipeline from a goal.</li>
-              <li>MCP tool calls, which currently work only for Pi planning agents.</li>
-              <li>Agent nodes, which currently run on pi only.</li>
-              <li>
-                The <code>escalate</code> and <code>delegate</code> outlet kinds, which the validator rejects until the
-                engine wires them up.
-              </li>
-            </ul>
-          </Card>
-          <Card title="Not a sandbox">
-            <ul>
-              <li>The engine runs project commands and agent tools on your machine or in its container.</li>
-              <li>A worktree isolates changes from the main tree; it does not isolate code from the system.</li>
-              <li>Run only repositories and workflows you trust, and keep the alpha off the public internet.</li>
-            </ul>
-          </Card>
-        </div>
-        <p className="mt-6">
-          <a href="/docs/faq/" className="font-mono text-[13px] font-semibold uppercase tracking-[0.06em]">
-            More questions →
-          </a>
-        </p>
       </section>
     </Page>
   );

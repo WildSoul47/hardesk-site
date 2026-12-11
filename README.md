@@ -27,13 +27,16 @@ pnpm preview     # 本地预览 http://localhost:4321（行为对齐线上：尾
 
 ## 部署
 
-Cloudflare Workers 静态资源（Cloudflare 建议新项目用它，而不是 Pages），配置在 `wrangler.jsonc`：
+正式站 `https://www.hardesk.com` 由 Cloudflare Workers Static Assets 提供。`wrangler.jsonc` 将 `www.hardesk.com` 路由接到静态站。`wrangler.www.jsonc` 将裸域名 `hardesk.com` 和 `www` 的 HTTP 请求 301 跳转到正式站，保留路径和查询参数。两个域名使用 Cloudflare 代理的 DNS 记录。
 
 ```bash
-npx wrangler@4 deploy   # 需要 wrangler login 或 CLOUDFLARE_API_TOKEN
+pnpm build
+pnpm verify
+npx wrangler@4 deploy
+npx wrangler@4 deploy --config wrangler.www.jsonc  # 仅在跳转配置变更时发布
 ```
 
-线上由 Workers Builds 连 GitHub 自动发布：根目录 `site`、构建 `pnpm build`、部署 `npx wrangler deploy`、生产分支 `master`。
+Wrangler 使用 `wrangler login` 或 `CLOUDFLARE_API_TOKEN` 授权。
 
 ## 分享卡片图
 

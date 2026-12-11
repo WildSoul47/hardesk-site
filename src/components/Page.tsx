@@ -1,23 +1,28 @@
 import type { ReactNode } from 'react';
-import Nav from './Nav';
+import Nav, { type Locale } from './Nav';
 import Footer from './Footer';
 
 // 页面壳：统一容器与版式（页面组件只填内容）
-export default function Page({ current, children }: { current?: string; children: ReactNode }) {
+export default function Page({ current, locale = 'en', landing = false, children }: {
+  current?: string;
+  locale?: Locale;
+  landing?: boolean;
+  children: ReactNode;
+}) {
   return (
     <>
-      <Nav current={current} />
-      <main id="main" className="mx-auto max-w-[1080px] px-6">
+      <Nav current={current} locale={locale} />
+      <main id="main" className={landing ? 'landing-main' : 'mx-auto max-w-[1080px] px-6'}>
         {children}
       </main>
-      <div className="mx-auto max-w-[1080px] px-6">
-        <Footer />
+      <div className={landing ? 'landing-footer landing-container' : 'mx-auto max-w-[1080px] px-6'}>
+        <Footer locale={locale} />
       </div>
     </>
   );
 }
 
-// 节标题：mono 键牌眉题（蓝色小方钉）+ mono 大标题
+// 节标题：等宽眉题与正文标题
 export function SectionHead({ eyebrow, title, sub, center }: { eyebrow: string; title: string; sub?: string; center?: boolean }) {
   return (
     <div className={`mb-10 max-w-[680px] ${center ? 'mx-auto text-center' : ''}`}>
@@ -25,7 +30,7 @@ export function SectionHead({ eyebrow, title, sub, center }: { eyebrow: string; 
         <span className="inline-block h-[9px] w-[9px] rounded-[2px] bg-accent" aria-hidden="true" />
         {eyebrow}
       </div>
-      <h2 className="mb-3 font-mono text-[24px] font-bold leading-[1.15] tracking-tight text-ink sm:text-[30px]">{title}</h2>
+      <h2 className="mb-3 text-[24px] font-semibold leading-[1.15] tracking-tight text-ink sm:text-[30px]">{title}</h2>
       {sub && <p className="text-[16px] leading-relaxed text-dim">{sub}</p>}
     </div>
   );

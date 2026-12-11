@@ -19,14 +19,14 @@ Open-source (AGPL-3.0), self-hosted execution engine for AI agent work. Tasks ar
 
 ## Main sections
 
-- [Quickstart](https://hardesk.com/docs/): from a clone to a completed task, in six commands
-- [Features](https://hardesk.com/features/): what the alpha does today, checked against the code
-- [Concepts](https://hardesk.com/docs/concepts/): workflow files, nodes, outlets, delivery, artifacts, the return limit
-- [Self-hosting](https://hardesk.com/docs/self-host/): the Docker Compose deployment, its port, volumes and upgrades
-- [Architecture](https://hardesk.com/docs/architecture/): how a task moves and what gets written down
-- [FAQ](https://hardesk.com/docs/faq/): trackers, providers, runtimes, safety, cost, maturity
-- [Compare](https://hardesk.com/compare/): against workflow automation, multi-agent frameworks and coding agents
-- [Blog](https://hardesk.com/blog/): engineering notes, including failure autopsies
+- [Quickstart](https://www.hardesk.com/docs/): from a clone to a completed task, in six commands
+- [Features](https://www.hardesk.com/features/): what the alpha does today, checked against the code
+- [Concepts](https://www.hardesk.com/docs/concepts/): workflow files, nodes, outlets, delivery, artifacts, the return limit
+- [Self-hosting](https://www.hardesk.com/docs/self-host/): the Docker Compose deployment, its port, volumes and upgrades
+- [Architecture](https://www.hardesk.com/docs/architecture/): how a task moves and what gets written down
+- [FAQ](https://www.hardesk.com/docs/faq/): trackers, providers, runtimes, safety, cost, maturity
+- [Compare](https://www.hardesk.com/compare/): against workflow automation, multi-agent frameworks and coding agents
+- [Blog](https://www.hardesk.com/blog/): engineering notes, including failure autopsies
 - [Source code](https://github.com/WildSoul47/hardesk): AGPL-3.0, issues and releases
 
 ## Citable claims

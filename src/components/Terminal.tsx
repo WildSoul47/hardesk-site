@@ -12,7 +12,7 @@ export default function Terminal({ bar, entries }: { bar: string; entries: Quick
         ) : (
           <Fragment key={i}>
             <P>$ </P>
-            {e.lines.map((l, j) => (j === 0 ? l : `    ${l}`))}
+              {e.lines.join('\n    ')}
             {'\n'}
           </Fragment>
         ),

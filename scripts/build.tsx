@@ -30,6 +30,8 @@ interface Route {
   desc: string; // meta description / og:description
   updated: string; // 内容最后对照产品核对的日期 → sitemap lastmod
   kind: Kind;
+  lang?: 'zh-CN';
+  alternate?: string;
   section?: string; // 文档页在侧栏里的名字（面包屑用）
   published?: string; // 文章发布日期
   el: ReactNode;
@@ -43,6 +45,7 @@ const ROUTES: Route[] = [
   {
     path: '/',
     out: '.',
+    alternate: '/zh-cn/',
     kind: 'home',
     title: `${SITE.name} — ${SITE.tagline}`,
     desc: SITE.definition,
@@ -52,11 +55,34 @@ const ROUTES: Route[] = [
   {
     path: '/features/',
     out: 'features',
+    alternate: '/zh-cn/features/',
     kind: 'page',
     title: 'Features',
     desc: 'What the hardesk alpha does today: workflow files, agent, script and human nodes, a worktree per task, quality gates, cost telemetry per station and model, and local accounts.',
     updated: CHECKED,
     el: createElement(Features),
+  },
+  {
+    path: '/zh-cn/',
+    out: 'zh-cn',
+    lang: 'zh-CN',
+    alternate: '/',
+    kind: 'home',
+    title: 'hardesk — 开源 AI Agent 执行引擎',
+    desc: '在自己的 Git 仓库里编排 AI Agent，从看板接收任务，经规划、实现、评审和人工审批交付。',
+    updated: CHECKED,
+    el: createElement(Index, { locale: 'zh-CN' }),
+  },
+  {
+    path: '/zh-cn/features/',
+    out: 'zh-cn/features',
+    lang: 'zh-CN',
+    alternate: '/features/',
+    kind: 'page',
+    title: '产品功能',
+    desc: '了解 Hardesk 的流程画布、任务看板、质量闸和人工签字。',
+    updated: CHECKED,
+    el: createElement(Features, { locale: 'zh-CN' }),
   },
   {
     path: '/compare/',
@@ -161,7 +187,7 @@ function jsonld(r: Route): string {
       '@type': 'SoftwareApplication',
       '@id': `${SITE.origin}/#software`,
       name: SITE.name,
-      url,
+      url: SITE.origin,
       description: SITE.definition,
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Linux, macOS, Windows',
@@ -214,20 +240,22 @@ function jsonld(r: Route): string {
 // 写进属性前转义（标题与描述里有引号和破折号）
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-function document(opts: { title: string; body: string; head: string }): string {
+function document(opts: { title: string; body: string; head: string; lang?: Route['lang'] }): string {
   return `<!doctype html>
-<html lang="en" data-zcode-design>
+<html lang="${opts.lang ?? 'en'}" data-zcode-design>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#fbfaf7" />
+<meta name="theme-color" content="#ffffff" />
 <title>${esc(opts.title)}</title>
 ${opts.head}
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=${ICON_VERSION}" />
+<link rel="icon" href="/favicon.ico?v=${ICON_VERSION}" sizes="16x16 32x32 48x48" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${ICON_VERSION}" />
 <link rel="stylesheet" href="/assets/site.css?v=${CSS_HASH}" />
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">${opts.lang ? '跳到正文' : 'Skip to content'}</a>
 ${opts.body}
 </body>
 </html>
@@ -240,6 +268,8 @@ function shell(r: Route): string {
   const ogType = r.kind === 'article' ? 'article' : 'website';
   const head = `<meta name="description" content="${esc(r.desc)}" />
 <link rel="canonical" href="${esc(url)}" />
+${r.alternate ? `<link rel="alternate" hreflang="${r.lang ?? 'en'}" href="${url}" />
+<link rel="alternate" hreflang="${r.lang ? 'en' : 'zh-CN'}" href="${SITE.origin}${r.alternate}" />` : ''}
 <meta property="og:type" content="${ogType}" />
 <meta property="og:site_name" content="${SITE.name}" />
 <meta property="og:title" content="${esc(title)}" />
@@ -254,7 +284,7 @@ function shell(r: Route): string {
 <meta name="twitter:description" content="${esc(r.desc)}" />
 <meta name="twitter:image" content="${SITE.origin}/og.png" />
 <script type="application/ld+json">${jsonld(r)}</script>`;
-  return document({ title, head, body: renderToStaticMarkup(r.el) });
+  return document({ title, head, lang: r.lang, body: renderToStaticMarkup(r.el) });
 }
 
 function notFoundShell(): string {
@@ -276,6 +306,8 @@ cpSync(path.resolve(import.meta.dirname, '../public'), dist, { recursive: true }
 
 // CSS 带内容哈希：内容一变，URL 就变，可以放心长缓存
 const CSS_HASH = createHash('sha256').update(readFileSync(path.join(dist, 'assets/site.css'))).digest('hex').slice(0, 10);
+// 图标版本号：浏览器对站点图标缓存极狠（不看 Cache-Control），换了图标就把它加一，逼浏览器重新取
+const ICON_VERSION = '3';
 
 for (const r of ROUTES) {
   const dir = path.join(dist, r.out);

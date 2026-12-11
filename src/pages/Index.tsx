@@ -1,169 +1,156 @@
-import Page, { SectionHead, SpecRow } from '../components/Page';
+import Page, { SectionHead } from '../components/Page';
+import ProductShot from '../components/ProductShot';
 import StationBoard from '../components/StationBoard';
-import DemoShot from '../components/DemoShot';
 import Terminal, { say } from '../components/Terminal';
 import { QUICKSTART } from '../data/quickstart.generated';
-import { SITE, GITHUB } from '../consts';
+import { GITHUB } from '../consts';
+import type { Locale } from '../components/Nav';
 
-// 首页的终端块：README Quickstart 的六条命令原样照排，只加分组注释
 const CMDS = QUICKSTART.filter((e) => e.kind === 'cmd');
-const TERMINAL = [
-  say('from the hardesk/ directory — the full walkthrough is in the Quickstart'),
+const terminal = (zh: boolean) => [
+  say(zh ? '在 hardesk/ 目录中执行；完整步骤见快速开始' : 'from the hardesk/ directory — the full walkthrough is in the Quickstart'),
   CMDS[0],
-  say('build the engine image and start the database'),
-  CMDS[1],
-  CMDS[2],
-  say('first run only: seed the sample project, then create the administrator'),
-  CMDS[3],
-  CMDS[4],
-  say('start the workbench and the engine loop, then open http://localhost:4319'),
+  say(zh ? '构建引擎镜像并启动数据库' : 'build the engine image and start the database'),
+  CMDS[1], CMDS[2],
+  say(zh ? '仅首次运行：准备示例项目并创建管理员' : 'first run only: seed the sample project, then create the administrator'),
+  CMDS[3], CMDS[4],
+  say(zh ? '启动工作台与引擎，再打开 http://localhost:4319' : 'start the workbench and the engine loop, then open http://localhost:4319'),
   CMDS[5],
 ];
 
-// 只放核实得掉的事实，不放读数
-const FACTS: [string, string][] = [
-  [SITE.license, 'open source, self-hosted'],
-  ['Docker Compose', 'one engine image, one PostgreSQL, named volumes'],
-  ['Your own keys', 'any OpenAI- or Anthropic-compatible endpoint'],
-  ['TypeScript', 'React 19 · Hono · tRPC · PostgreSQL · Drizzle'],
-];
+const COPY = {
+  en: {
+    alpha: 'Public alpha',
+    eyebrow: 'Open-source agent execution engine',
+    title: ['Give every issue a legion', 'that actually ships.'],
+    lede: 'hardesk runs a team of AI agents on your git repositories. Tasks come in on the board; agents plan, build and review; quality gates and people keep the work on track.',
+    quickstart: 'Read the quickstart', github: 'View on GitHub',
+    canvas: 'Flow Canvas', board: 'Board',
+    boardTitle: 'From issue to delivery, in one place.',
+    boardBody: 'See what is moving, what needs a person, and what has shipped. Agents work on real repositories, with gates that make each hand-off visible.',
+    pipelines: 'Pipelines you can read, review and version.',
+    pipelineBody: 'A workflow is a file in your repository. Build it on the canvas or let an agent draft it, then review the exact nodes and connections before it runs.',
+    people: 'People stay in the loop where it matters.',
+    peopleBody: 'Human nodes and approval gates stop work for a decision. The rest of the pipeline can keep moving under explicit rules.',
+    line: 'The dev line', lineTitle: 'A real workflow, node for node.',
+    lineSub: 'This is the development pipeline shipped in the repository. Gates hold for a check or a person.',
+    quickstartEyebrow: 'First deployment', quickstartTitle: 'From a clone to a running engine',
+    quickstartSub: 'Follow the English Quickstart in the repository. The same commands are shown below.',
+    ctaTitle: 'Your backlog is a queue of jobs.',
+    ctaBody: 'Give it an engine that reads the ticket, builds the fix, proves it with tests, and waits for your signature.',
+    features: 'Explore features', selfhost: 'Self-hosted · AGPL-3.0 · Bring your own model keys',
+  },
+  'zh-CN': {
+    alpha: '公开 Alpha',
+    eyebrow: '开源 AI Agent 执行引擎',
+    title: ['让一支 AI Agent 团队', '把任务做完。'],
+    lede: 'hardesk 在你的 Git 仓库里运行一组 AI Agent。任务进入看板，Agent 负责规划、实现与评审；质量闸和人工审批让工作按规则推进。',
+    quickstart: '快速开始（英文）', github: '在 GitHub 查看',
+    canvas: '流程画布', board: '任务看板',
+    boardTitle: '从 issue 到交付，在一个工作台完成。',
+    boardBody: '看板展示正在推进、等待人工决策和已经完成的任务。Agent 操作真实的 Git 仓库，质量闸让每次交接清晰可见。',
+    pipelines: '可阅读、可评审、可版本管理的流程。',
+    pipelineBody: '工作流就是仓库中的文件。你可以在画布上搭建，也可以让 Agent 起草；运行前，节点和连接都可检查。',
+    people: '在关键决策处，由人把关。',
+    peopleBody: '人工节点和审批闸会在需要决策时暂停任务；其余流程则按明确规则继续推进。',
+    line: '开发工作流', lineTitle: '真实工作流，逐个节点呈现。',
+    lineSub: '这是仓库中随产品交付的开发管线。遇到检查或人工审批时，闸门会暂停推进。',
+    quickstartEyebrow: '开始部署', quickstartTitle: '从克隆仓库到引擎运行',
+    quickstartSub: '目前快速开始文档为英文版。下方命令与仓库中的 README 一致。',
+    ctaTitle: '把待办列表变成任务队列。',
+    ctaBody: '让引擎读取需求、构建修复、用测试验证，并在需要时等待你的签字。',
+    features: '查看功能', selfhost: '自行托管 · AGPL-3.0 · 使用自己的模型密钥',
+  },
+} as const;
 
-export default function Index() {
+const FACTS = {
+  en: [
+    ['Open source', 'AGPL-3.0'],
+    ['Self-hosted', 'Docker Compose'],
+    ['Your keys', 'OpenAI- and Anthropic-compatible endpoints'],
+    ['Built with', 'TypeScript · React · Hono · PostgreSQL'],
+  ],
+  'zh-CN': [
+    ['开源协议', 'AGPL-3.0'],
+    ['自行托管', 'Docker Compose'],
+    ['自带密钥', '兼容 OpenAI 或 Anthropic 的接口'],
+    ['技术栈', 'TypeScript · React · Hono · PostgreSQL'],
+  ],
+};
+
+export default function Index({ locale = 'en' }: { locale?: Locale }) {
+  const c = COPY[locale];
+  const zh = locale === 'zh-CN';
   return (
-    <Page>
-      {/* HERO —— 编辑式左对齐：键牌眉题 + mono 大标题 + 状态板签名件 */}
-      <section data-od-id="home-hero" className="blueprint-grid border-b border-line py-16">
-        <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] uppercase tracking-[0.14em] text-dim">
-          <span className="rounded-[3px] bg-accent px-2 py-1 text-white">Agent execution engine</span>
-          <span>Open source · {SITE.license}</span>
-          <span>Self-hosted · Docker Compose</span>
-          <span>Early public alpha</span>
-        </div>
-        <h1 className="mb-5 max-w-[900px] font-mono text-[34px] font-bold leading-[1.1] tracking-tight text-ink sm:text-[54px]">
-          Give every issue
-          <br className="hidden sm:inline" />{' '}
-          <span className="text-accent">legion</span> that actually ships
-        </h1>
-        <p className="mb-8 max-w-[640px] text-[17px] leading-relaxed text-dim">
-          hardesk is an open-source, self-hosted agent execution engine. Tasks come in through its own board and CLI,
-          and a pipeline of LLM agents plans, builds, reviews and merges real work in your git repositories — with human
-          gates exactly where you want them. Identity is local: no external tracker or SaaS is required.
-        </p>
-        <p className="mb-8 font-mono text-[13px] uppercase tracking-[0.1em] text-faint">
-          Agents are ephemeral; the legion is a library.
-        </p>
-        <div className="mb-12 flex flex-wrap gap-3">
-          <a href="/docs/" className="rounded bg-accent px-[20px] py-3 font-mono text-[14px] font-semibold text-white transition-colors hover:bg-accent-soft hover:no-underline">
-            Read the quickstart
-          </a>
-          <a href={GITHUB.repo} className="rounded border border-ink/25 px-[20px] py-3 font-mono text-[14px] font-semibold text-ink transition-colors hover:border-ink hover:no-underline">
-            View on GitHub
-          </a>
-        </div>
-        <StationBoard />
-        <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.08em] text-faint">
-          The dev pipeline this repository ships, node for node — ▸ dashed = gates
-        </p>
-      </section>
-
-      {/* 演示区：工作台 CSS 复刻（React+CSS 动画，零素材） */}
-      <DemoShot />
-
-      {/* TERMINAL + 一眼事实 */}
-      <section data-od-id="home-quickstart" className="border-b border-line py-14">
-        <SectionHead
-          eyebrow="First deployment"
-          title="From a clone to a running engine"
-          sub="The same commands as the README, in the same order. Everything runs on your machine; the workbench answers on localhost."
-        />
-        <Terminal bar="bash — first deployment (README Quickstart)" entries={TERMINAL} />
-        <div className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
-          {FACTS.map(([head, lbl]) => (
-            <div key={head} className="bg-card px-5 py-5">
-              <div className="font-mono text-[22px] font-bold leading-tight text-ink">{head}</div>
-              <div className="mt-2 text-[14px] leading-snug text-dim">{lbl}</div>
+    <Page landing locale={locale} current={zh ? '/zh-cn/' : '/'}>
+      <section data-od-id="home-hero" className="landing-container landing-hero">
+        <div className="landing-kicker"><span>{c.alpha}</span>{c.eyebrow}</div>
+        <div className="landing-hero-grid">
+          <h1>{c.title[0]} <span>{c.title[1]}</span></h1>
+          <div className="landing-intro">
+            <p>{c.lede}</p>
+            <div className="landing-actions">
+              <a href="/docs/" className="landing-button landing-primary">{c.quickstart}</a>
+              <a href={GITHUB.repo} className="landing-button">{c.github}</a>
             </div>
-          ))}
+          </div>
         </div>
       </section>
 
-      {/* FEATURES —— 规格台账（datasheet 行，不是三卡网格） */}
-      <section data-od-id="home-spec" className="border-b border-line py-14">
-        <SectionHead
-          eyebrow="Specification"
-          title="An execution engine, not another chatbot"
-          sub="The parts that make agent work reviewable, affordable, and reversible."
-        />
-        <div className="border-t border-line">
-          <SpecRow plate="Pipelines are files">
-            Workflows live as n8n-shaped JSON (<code>nodes[]</code> plus <code>connections</code>) in your repository.
-            Edit them on the canvas or through the API; the file is the single source of truth the engine executes, and
-            every save is validated first.
-          </SpecRow>
-          <SpecRow plate="Every node is an agent">
-            An Agent node carries its own model, prompt, skills, task, the artifacts it receives and delivers, and its
-            outlets. Script nodes run commands your project registered. Human nodes stop the task until a project
-            approver signs.
-          </SpecRow>
-          <SpecRow plate="Real git, real merges">
-            Every task gets its own git worktree and branch, so concurrent agents never step on each other. Merges land
-            with <code>--no-ff</code>: reviewable and revertible.
-          </SpecRow>
-          <SpecRow plate="Human gates, not babysitting">
-            Decompose drafts, sign-offs, kill-switches: the legion pauses for decisions, not instructions. A rejection
-            carries a mandatory note back to the node that did the work.
-          </SpecRow>
-          <SpecRow plate="Per-agent runtime and model">
-            Each agent card picks its own runtime — pi for agentic coding, dsh for single-shot writing — and its own
-            model. Change one field; the rest of the pipeline is untouched.
-          </SpecRow>
-          <SpecRow plate="Cost telemetry built-in">
-            Every run records tokens and credits per station and model. You see what planning costs against building,
-            before the invoice does.
-          </SpecRow>
-        </div>
-        <p className="mt-6">
-          <a href="/features/" className="font-mono text-[13px] font-semibold uppercase tracking-[0.06em]">
-            Full specification →
-          </a>
-        </p>
-      </section>
-
-      {/* 诚实的现状 */}
-      <section data-od-id="home-status" className="border-b border-line py-14">
-        <SectionHead eyebrow="Status" title="An alpha, in the open" />
-        <div className="border-t border-line">
-          <SpecRow plate="What it is today">
-            An early public alpha, primarily exercised by a single operator. Invitations and per-project approvals have
-            not yet been validated in a full team deployment. Expect rough edges, and report them.
-          </SpecRow>
-          <SpecRow plate="What it is not">
-            Not a sandbox. The engine runs project commands and agent tools, and worktrees are isolation, not a
-            security boundary. Run only repositories and workflows you trust, and keep it off the public internet.
-          </SpecRow>
-          <SpecRow plate="Local by default">
-            Tasks arrive on the built-in board or through the CLI. Accounts, invitations and per-project approvals live
-            in your own PostgreSQL. An early Plane adapter was retired; the core is tracker-agnostic.
-          </SpecRow>
+      <section aria-labelledby="flow-preview" data-od-id="home-canvas" className="landing-night landing-stage">
+        <div className="landing-container">
+          <h2 id="flow-preview" className="landing-stage-heading">{c.canvas}</h2>
+          <ProductShot shot="canvas" locale={locale} />
         </div>
       </section>
 
-      {/* CTA */}
-      <section data-od-id="home-cta" className="py-16 text-center">
-        <h2 className="mx-auto mb-4 max-w-[640px] font-mono text-[24px] font-bold leading-tight tracking-tight sm:text-[30px]">
-          Your backlog is a queue of jobs.
-        </h2>
-        <p className="mx-auto mb-7 max-w-[520px] leading-relaxed text-dim">
-          Give it an engine that reads the ticket, builds the fix, proves it with tests, and waits for your signature.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <a href="/docs/" className="rounded bg-accent px-[20px] py-3 font-mono text-[14px] font-semibold text-white transition-colors hover:bg-accent-soft hover:no-underline">
-            Read the quickstart
-          </a>
-          <a href="/compare/" className="rounded border border-ink/25 px-[20px] py-3 font-mono text-[14px] font-semibold text-ink transition-colors hover:border-ink hover:no-underline">
-            See how it compares
-          </a>
+      <section data-od-id="home-board" className="landing-container landing-section">
+        <div className="landing-board-grid">
+          <div>
+            <div className="landing-kicker">{c.board}</div>
+            <h2 className="landing-title">{c.boardTitle}</h2>
+            <p className="landing-description">{c.boardBody}</p>
+          </div>
+          <ProductShot shot="board" locale={locale} />
         </div>
+        <div className="landing-details" data-od-id="home-workflows">
+          <article>
+            <h2>{c.pipelines}</h2>
+            <p>{c.pipelineBody}</p>
+          </article>
+          <article>
+            <h2>{c.people}</h2>
+            <p>{c.peopleBody}</p>
+          </article>
+        </div>
+        <div className="landing-line" data-od-id="home-line">
+          <SectionHead eyebrow={c.line} title={c.lineTitle} sub={c.lineSub} />
+          <StationBoard locale={locale} />
+        </div>
+      </section>
+
+      <section id="quickstart" data-od-id="home-quickstart" className="landing-night landing-deploy landing-section">
+        <div className="landing-container">
+          <SectionHead eyebrow={c.quickstartEyebrow} title={c.quickstartTitle} sub={c.quickstartSub} />
+          <div className="landing-terminal">
+            <Terminal bar={zh ? 'bash — 首次部署' : 'bash — first deployment (README Quickstart)'} entries={terminal(zh)} />
+          </div>
+          <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
+            {FACTS[locale].map(([head, label]) => (
+              <div key={head} className="bg-card px-5 py-5">
+                <div className="text-[18px] font-semibold leading-tight text-ink">{head}</div>
+                <div className="mt-2 text-[13px] leading-relaxed text-dim">{label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section data-od-id="home-cta" className="landing-container landing-cta">
+        <h2>{c.ctaTitle}</h2>
+        <p>{c.ctaBody}</p>
+        <a href={zh ? '/zh-cn/features/' : '/features/'} className="landing-button">{c.features}</a>
+        <p className="landing-note">{c.selfhost}</p>
       </section>
     </Page>
   );
