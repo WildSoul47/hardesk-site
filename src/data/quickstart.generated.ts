@@ -1,5 +1,5 @@
-// 由 scripts/sync-quickstart.mjs 从仓库根 README.md 生成——不要手改。
-// 改了 README 的 Quickstart 命令后运行：pnpm quickstart:sync
+// 由 scripts/sync-quickstart.mjs 从引擎仓库（WildSoul47/hardesk）的 README.md 生成——不要手改。
+// 引擎 README 的 Quickstart 命令变了之后运行：pnpm quickstart:sync
 export interface QuickstartEntry {
   kind: 'comment' | 'cmd';
   lines: string[];

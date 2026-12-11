@@ -1,18 +1,29 @@
-// 从仓库根 README 的「Quickstart (Docker)」代码块生成 src/data/quickstart.generated.ts。
+// 从引擎仓库 README 的「Quickstart (Docker)」代码块生成 src/data/quickstart.generated.ts。
 // 官网首页和文档页的终端块只渲染这份生成数据，所以命令不可能和 README 漂移。
-//   node scripts/sync-quickstart.mjs          → 写文件（改了 README 的命令后运行）
+// 官网和引擎是两个仓库：README 优先取 HARDESK_ENGINE_README 指的本地文件，其次取旁边克隆的引擎仓库，
+// 都没有就从 GitHub 拉 master 上的原文（CI 和陌生机器走这条）。
+//   node scripts/sync-quickstart.mjs          → 写文件（引擎 README 的命令变了之后运行）
 //   node scripts/sync-quickstart.mjs --check  → 只比对（CI 用），不一致退出码 1
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
+const ENGINE_README_URL = 'https://raw.githubusercontent.com/WildSoul47/hardesk/master/README.md';
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readmePath = path.join(site, '..', 'README.md');
 const outPath = path.join(site, 'src', 'data', 'quickstart.generated.ts');
 const HEADING = '## Quickstart (Docker)';
 
-function render() {
-  const readme = readFileSync(readmePath, 'utf8');
+async function readEngineReadme() {
+  if (process.env.HARDESK_ENGINE_README) return readFileSync(process.env.HARDESK_ENGINE_README, 'utf8');
+  const sibling = fileURLToPath(new URL('../hardesk/README.md', pathToFileURL(site + path.sep)));
+  if (existsSync(sibling)) return readFileSync(sibling, 'utf8');
+  const res = await fetch(ENGINE_README_URL);
+  if (!res.ok) throw new Error(`拉取引擎 README 失败（HTTP ${res.status}）：${ENGINE_README_URL}`);
+  return res.text();
+}
+
+async function render() {
+  const readme = await readEngineReadme();
   const start = readme.indexOf(HEADING);
   if (start < 0) throw new Error(`README 里找不到「${HEADING}」`);
   const fence = readme.indexOf('```bash', start);
@@ -32,8 +43,8 @@ function render() {
     else entries.push({ kind: 'cmd', lines: [line] });
   }
 
-  return `// 由 scripts/sync-quickstart.mjs 从仓库根 README.md 生成——不要手改。
-// 改了 README 的 Quickstart 命令后运行：pnpm quickstart:sync
+  return `// 由 scripts/sync-quickstart.mjs 从引擎仓库（WildSoul47/hardesk）的 README.md 生成——不要手改。
+// 引擎 README 的 Quickstart 命令变了之后运行：pnpm quickstart:sync
 export interface QuickstartEntry {
   kind: 'comment' | 'cmd';
   lines: string[];
@@ -43,7 +54,7 @@ export const QUICKSTART: QuickstartEntry[] = ${JSON.stringify(entries, null, 2)}
 `;
 }
 
-const next = render();
+const next = await render();
 if (process.argv.includes('--check')) {
   let current = '';
   try {
@@ -52,12 +63,12 @@ if (process.argv.includes('--check')) {
     // 文件不存在也算不一致
   }
   if (current !== next) {
-    console.error('Quickstart 与 README 不一致：在 site/ 下运行 pnpm quickstart:sync 并提交结果。');
+    console.error('Quickstart 与引擎 README 不一致：运行 pnpm quickstart:sync 并提交结果。');
     process.exit(1);
   }
-  console.log('quickstart: in sync with README');
+  console.log('quickstart: in sync with the engine README');
 } else {
   writeFileSync(outPath, next);
   const cmds = JSON.parse(next.slice(next.indexOf('= [') + 2, next.lastIndexOf('];') + 1)).filter((e) => e.kind === 'cmd').length;
-  console.log(`quickstart: wrote ${cmds} commands from README → src/data/quickstart.generated.ts`);
+  console.log(`quickstart: wrote ${cmds} commands from the engine README → src/data/quickstart.generated.ts`);
 }
