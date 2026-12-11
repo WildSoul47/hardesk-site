@@ -23,7 +23,15 @@ pnpm preview     # 本地预览 http://localhost:4321（行为对齐线上：尾
 | 部署形态 | `hardesk/docker/deploy.yml`、`hardesk/Dockerfile` |
 | 对比表 | 各竞品的官方文档，表旁标了核对日期 |
 
-同步脚本找引擎 README 的顺序：环境变量 `HARDESK_ENGINE_README` 指的本地文件 → 旁边克隆的 `../hardesk/README.md` → GitHub 上 `master` 的原文。
+同步脚本找引擎 README 的顺序：环境变量 `HARDESK_ENGINE_README` 指的本地文件 → 本机克隆的引擎仓库（本仓库放在引擎仓库文件夹里时是上一级的 `README.md`，并排摆放时是 `../hardesk/README.md`）→ GitHub 上 `master` 的原文。
+
+本机的摆放方式：本仓库克隆在引擎仓库的文件夹里，与引擎代码 `hardesk/` 并排，引擎仓库的 `.gitignore` 会忽略它。
+
+```
+hardesk/                 引擎仓库
+├── hardesk/             引擎代码
+└── hardesk-site/        本仓库（独立仓库）
+```
 
 `src/consts.ts` 放品牌、域名和导航。`scripts/build.tsx` 里的 `ROUTES` 是站点地图的单一真相：页面、sitemap、canonical、结构化数据都从它出。
 

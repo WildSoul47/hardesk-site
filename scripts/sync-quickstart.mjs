@@ -1,7 +1,7 @@
 // 从引擎仓库 README 的「Quickstart (Docker)」代码块生成 src/data/quickstart.generated.ts。
 // 官网首页和文档页的终端块只渲染这份生成数据，所以命令不可能和 README 漂移。
-// 官网和引擎是两个仓库：README 优先取 HARDESK_ENGINE_README 指的本地文件，其次取旁边克隆的引擎仓库，
-// 都没有就从 GitHub 拉 master 上的原文（CI 和陌生机器走这条）。
+// 官网和引擎是两个仓库：README 优先取 HARDESK_ENGINE_README 指的本地文件，其次取本机克隆的引擎仓库
+// （本仓库放在引擎仓库文件夹里时就是上一级的 README.md），都没有就从 GitHub 拉 master 上的原文（CI 走这条）。
 //   node scripts/sync-quickstart.mjs          → 写文件（引擎 README 的命令变了之后运行）
 //   node scripts/sync-quickstart.mjs --check  → 只比对（CI 用），不一致退出码 1
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -12,11 +12,13 @@ const ENGINE_README_URL = 'https://raw.githubusercontent.com/WildSoul47/hardesk/
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = path.join(site, 'src', 'data', 'quickstart.generated.ts');
 const HEADING = '## Quickstart (Docker)';
+/** 本机上引擎 README 可能在的位置：本仓库放在引擎仓库文件夹里（上一级就是引擎仓根），或与引擎仓库并排 */
+const LOCAL_READMES = [path.resolve(site, '..', 'README.md'), path.resolve(site, '..', 'hardesk', 'README.md')];
 
 async function readEngineReadme() {
   if (process.env.HARDESK_ENGINE_README) return readFileSync(process.env.HARDESK_ENGINE_README, 'utf8');
-  const sibling = fileURLToPath(new URL('../hardesk/README.md', pathToFileURL(site + path.sep)));
-  if (existsSync(sibling)) return readFileSync(sibling, 'utf8');
+  const local = LOCAL_READMES.find((p) => existsSync(p));
+  if (local) return readFileSync(local, 'utf8');
   const res = await fetch(ENGINE_README_URL);
   if (!res.ok) throw new Error(`拉取引擎 README 失败（HTTP ${res.status}）：${ENGINE_README_URL}`);
   return res.text();
