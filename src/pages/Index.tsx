@@ -8,7 +8,7 @@ import type { Locale } from '../components/Nav';
 
 const CMDS = QUICKSTART.filter((e) => e.kind === 'cmd');
 const terminal = (zh: boolean) => [
-  say(zh ? '在 hardesk/ 目录中执行；完整步骤见快速开始' : 'from the hardesk/ directory — the full walkthrough is in the Quickstart'),
+  say(zh ? '在仓库根目录中执行；完整步骤见快速开始' : 'from the root of the checkout — the full walkthrough is in the Quickstart'),
   CMDS[0],
   say(zh ? '构建引擎镜像并启动数据库' : 'build the engine image and start the database'),
   CMDS[1], CMDS[2],
